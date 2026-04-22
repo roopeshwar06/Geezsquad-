@@ -1404,10 +1404,10 @@
       </div>
     </div>
     <div class="contact-form reveal reveal-delay-2">
-      <input type="text" class="form-input" placeholder="Your Name">
-      <input type="email" class="form-input" placeholder="Email Address">
-      <input type="tel" class="form-input" placeholder="Phone Number">
-      <select class="form-input" style="appearance:none;cursor:pointer">
+      <input type="text" id="contactName" class="form-input" placeholder="Your Name" required>
+      <input type="email" id="contactEmail" class="form-input" placeholder="Email Address" required>
+      <input type="tel" id="contactPhone" class="form-input" placeholder="Phone Number">
+      <select id="contactProgram" class="form-input" style="appearance:none;cursor:pointer">
         <option value="" style="background:#0d0d0d">Select a Program</option>
         <option style="background:#0d0d0d">Strength & Power</option>
         <option style="background:#0d0d0d">HIIT & Cardio</option>
@@ -1415,8 +1415,9 @@
         <option style="background:#0d0d0d">Transformation Program</option>
         <option style="background:#0d0d0d">Yoga & Mobility</option>
       </select>
-      <textarea class="form-input" placeholder="Tell us about your goals..."></textarea>
-      <button class="form-submit">Send Message →</button>
+      <textarea id="contactMessage" class="form-input" placeholder="Tell us about your goals..."></textarea>
+      <button id="submitBtn" class="form-submit">Send Message →</button>
+      <div id="formStatus" style="font-size: 14px; margin-top: 10px;"></div>
     </div>
   </div>
 </section>
@@ -1512,12 +1513,17 @@
   let tIndex = 0;
   const track = document.getElementById('testimonialTrack');
   const cards = track.children;
-  const cardWidth = () => track.parentElement.offsetWidth / 2 + 16;
-
   function slideTo(i) {
-    const max = cards.length - 2;
+    const isMobile = window.innerWidth <= 768;
+    const cardsPerPage = isMobile ? 1 : 2;
+    const gap = 32;
+    const totalWidth = track.parentElement.offsetWidth;
+    const itemWidth = isMobile ? totalWidth : (totalWidth - gap) / 2;
+    const step = itemWidth + gap;
+    
+    const max = cards.length - cardsPerPage;
     tIndex = Math.max(0, Math.min(i, max));
-    track.style.transform = `translateX(-${tIndex * (cardWidth())}px)`;
+    track.style.transform = `translateX(-${tIndex * step}px)`;
   }
   document.getElementById('tNext').addEventListener('click', () => slideTo(tIndex + 1));
   document.getElementById('tPrev').addEventListener('click', () => slideTo(tIndex - 1));
@@ -1538,6 +1544,7 @@
         const stats = e.target.querySelectorAll('.stat-num');
         animateCounter(stats[0], 500, '+');
         animateCounter(stats[1], 12, '');
+        animateCounter(stats[2], 8, 'yr');
         statsObserver.unobserve(e.target);
       }
     });
@@ -1552,6 +1559,60 @@
     if (grid) grid.style.transform = `translateY(${scrollY * 0.3}px)`;
     const bigNum = document.querySelector('.hero-number');
     if (bigNum) bigNum.style.transform = `translateY(calc(-50% + ${scrollY * 0.15}px))`;
+  });
+
+  // CONTACT FORM SUBMISSION
+  const submitBtn = document.getElementById('submitBtn');
+  const formStatus = document.getElementById('formStatus');
+
+  submitBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    
+    const data = {
+      name: document.getElementById('contactName').value,
+      email: document.getElementById('contactEmail').value,
+      phone: document.getElementById('contactPhone').value,
+      program: document.getElementById('contactProgram').value,
+      message: document.getElementById('contactMessage').value
+    };
+
+    if (!data.name || !data.email) {
+      formStatus.textContent = 'Please fill in required fields.';
+      formStatus.style.color = 'red';
+      return;
+    }
+
+    submitBtn.textContent = 'Sending...';
+    submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('http://localhost:5000/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      
+      if (response.ok) {
+        formStatus.textContent = 'Message sent successfully!';
+        formStatus.style.color = '#00ff00';
+        // Clear form
+        document.getElementById('contactName').value = '';
+        document.getElementById('contactEmail').value = '';
+        document.getElementById('contactPhone').value = '';
+        document.getElementById('contactMessage').value = '';
+      } else {
+        throw new Error(result.message || 'Server error');
+      }
+    } catch (err) {
+      formStatus.textContent = 'Failed to send message. Is the mail server running?';
+      formStatus.style.color = 'red';
+      console.error(err);
+    } finally {
+      submitBtn.textContent = 'Send Message →';
+      submitBtn.disabled = false;
+    }
   });
 </script>
 </body>
