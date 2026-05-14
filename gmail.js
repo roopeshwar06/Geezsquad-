@@ -5,22 +5,28 @@ const bodyParser = require('body-parser');
 
 const app = express();
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve the website files
+app.use(express.static(__dirname));
 
 // ==========================================
-// CONFIGURATION
+// CONFIGURATION (Using Gmail as the Sender)
 // ==========================================
-// 1. Enter your Gmail address
-// 2. Enter your App Password (NOT your regular password)
-//    Get it here: https://myaccount.google.com/apppasswords
-const MY_EMAIL = 'YOUR_EMAIL@gmail.com'; 
-const MY_APP_PASS = 'YOUR_APP_PASSWORD'; 
+// 1. Enter your PERSONAL Gmail address
+// 2. Enter your 16-character Gmail APP PASSWORD
+const SENDER_EMAIL = 'rohaansmart7@gmail.com';
+const SENDER_PASS = 'laok aeeo tzmn rfwf';
+
+// This is where you want to RECEIVE the emails
+const RECEIVER_EMAIL = 'info@geezsquad.in';
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: MY_EMAIL,
-    pass: MY_APP_PASS
+    user: SENDER_EMAIL,
+    pass: SENDER_PASS
   }
 });
 
@@ -29,7 +35,7 @@ app.post('/send', (req, res) => {
 
   const mailOptions = {
     from: email,
-    to: MY_EMAIL, // Send the mail to yourself
+    to: RECEIVER_EMAIL, // Send the mail to your business inbox
     subject: `Geez Squad: New Lead from ${name}`,
     html: `
       <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee;">
